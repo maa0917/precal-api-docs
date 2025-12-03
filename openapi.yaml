@@ -1,0 +1,960 @@
+openapi: '3.0.0'
+info:
+  title: Prescription Details API
+  description: API for prescription detail registration
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+    description: Development server
+
+paths:
+  /pharmacies/{pharmacy}/input/prescriptions/{prescription}/details:
+    post:
+      tags:
+        - Prescription Details
+      summary: Register prescription details
+      description: Register detailed prescription information including patient data, medicines, and dispensing acts
+      parameters:
+        - name: pharmacy
+          in: path
+          required: true
+          description: Pharmacy ID
+          schema:
+            type: integer
+        - name: prescription
+          in: path
+          required: true
+          description: Prescription ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrescriptionDetailsRequest'
+      responses:
+        '200':
+          description: Successful registration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+
+components:
+  schemas:
+    PrescriptionDetailsRequest:
+      type: object
+      required:
+        - patient
+        - prescriptionDetail
+      properties:
+        isForceInput:
+          type: boolean
+          description: 強制入力するかどうか
+          example: false
+        patient:
+          type: object
+          required:
+            - patientId
+          properties:
+            patientId:
+              type: integer
+              example: 1
+            number:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: "太田　美保子"
+            kanaName:
+              type: string
+              example: "ｵｵﾀ ﾐﾎｺ"
+            birthDate:
+              type: string
+              format: date
+              example: "1955-12-08"
+            mstGenderId:
+              type: integer
+              example: 2
+            pharmacistId:
+              type: integer
+              example: 1
+            familyPharmacistValidFlag:
+              type: string
+              example: "1"
+            employeeFlag:
+              type: string
+              example: "0"
+            electronicMedicineNotebookFlag:
+              type: string
+              example: "0"
+        patientDetail:
+          type: object
+          properties:
+            postalCode:
+              type: string
+              example: "163"
+            townAreaCode:
+              type: string
+              example: "1111"
+            mstPrefectureId:
+              type: integer
+              example: 13
+            address:
+              type: string
+              example: "東京都新宿区西新宿6丁目22－1"
+            building:
+              type: string
+              example: "新宿スクエアタワー11階"
+            phoneNumber:
+              type: string
+              example: "12345678901"
+            note:
+              type: string
+              example: "備考"
+        mstInsuranceId:
+          type: integer
+          example: 1
+        prescriptionInsuranceId:
+          type: integer
+          description: 処方箋保険紐付けID
+          example: 1
+        insurer:
+          $ref: '#/components/schemas/InsurerInfo'
+        industrialAccident:
+          $ref: '#/components/schemas/IndustrialAccidentInfo'
+        nursing:
+          $ref: '#/components/schemas/NursingInfo'
+        pollution:
+          $ref: '#/components/schemas/PollutionInfo'
+        ownExpense:
+          $ref: '#/components/schemas/OwnExpenseInfo'
+        automobileLiability:
+          $ref: '#/components/schemas/AutomobileLiabilityInfo'
+        publicExpenseList:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicExpenseInfo'
+        exemption:
+          $ref: '#/components/schemas/ExemptionInfo'
+        costBurdenAutomobileLiability:
+          $ref: '#/components/schemas/CostBurdenAutomobileLiabilityInfo'
+        prescriptionId:
+          type: integer
+          example: 2
+        prescriptionDetail:
+          $ref: '#/components/schemas/PrescriptionDetailInfo'
+
+    InsurerInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        insurerNumber:
+          type: string
+          example: "01130012"
+        officeCode:
+          type: string
+          example: "1234"
+        insuredNumber:
+          type: string
+          example: "1"
+        branchNumber:
+          type: string
+          example: "01"
+        mstRelationshipId:
+          type: integer
+          example: 1
+        mstIncomeCategoryId:
+          type: integer
+          example: 1
+        mstProfessionalReasonId:
+          type: integer
+          nullable: true
+          example: null
+        highMedicalExpenses:
+          type: string
+          example: "1"
+        burdenRatio:
+          type: number
+          example: 70
+        startOn:
+          type: string
+          format: date
+          example: "2020-04-01"
+        expiredOn:
+          type: string
+          format: date
+          example: "2020-04-01"
+
+    IndustrialAccidentInfo:
+      type: object
+      description: 労災（短期、長期、アフターケア）
+      properties:
+        id:
+          type: integer
+          example: 1
+        mstIndustrialAccidentId:
+          type: integer
+          description: 労災区分ID
+          example: 2
+        industrialAccidentInsuranceNumber:
+          type: string
+          description: 労災保険番号
+          example: "12345678901234"
+        pensionCertificateNumber:
+          type: string
+          description: 年金証書番号
+          example: "12345678901234"
+        firstRegistrationDate:
+          type: string
+          format: date
+          description: 初回登録日
+          example: "2020-04-01"
+        sicknessDate:
+          type: string
+          format: date
+          description: 傷病年月日
+          example: "2020-04-01"
+        officeName:
+          type: string
+          description: 事業所名
+          example: "株式会社xxx"
+        mstPrefectureId:
+          type: integer
+          description: 都道府県ID
+          example: 13
+        officeAddress:
+          type: string
+          description: 事業所の所在地
+          example: "東京都渋谷区xxxx"
+        mstLaborBureauId:
+          type: integer
+          description: 労働局ID
+          example: 1
+        mstLaborStandardsInspectionOfficeId:
+          type: integer
+          description: 労働基準監督署ID
+          example: 1
+        memo:
+          type: string
+          description: メモ
+          example: "メモ"
+        startOn:
+          type: string
+          format: date
+          description: 開始年月日
+          example: "2020-04-01"
+        expiredOn:
+          type: string
+          format: date
+          description: 使用期限
+          example: "2020-04-01"
+        healthRecordNumber:
+          type: string
+          description: 健康管理手帳番号
+          example: "1234567890123"
+        sicknessCode:
+          type: string
+          description: 傷病コード
+          example: "01"
+
+    NursingInfo:
+      type: object
+      description: 介護
+      properties:
+        id:
+          type: integer
+          example: 1
+        insurerNumber:
+          type: string
+          description: 保険者番号
+          example: "12345678"
+        endStageNutritionFlag:
+          type: string
+          description: 保険者番号の末期/栄養 フラグ
+          example: "1"
+        mesomountainousAreaFlag:
+          type: string
+          description: 保険者番号の中山間地域 フラグ
+          example: "1"
+        insuredNumber:
+          type: string
+          description: 被保険者番号
+          example: "12345678901"
+        burdenRatio:
+          type: number
+          description: 負担割合
+          example: 10
+        serviceStartOn:
+          type: string
+          format: date
+          description: サービス提供開始年月日
+          example: "2020-04-01"
+        serviceExpiredOn:
+          type: string
+          format: date
+          description: サービス提供期限
+          example: "2020-04-01"
+        mstCancelReasonId:
+          type: integer
+          description: 中止理由ID
+          example: 2
+        mstStateTypeId:
+          type: integer
+          description: 状態区分ID
+          example: 2
+        stateTypeStartOn:
+          type: string
+          format: date
+          description: 状態区分開始年月日
+          example: "2020-04-01"
+        stateTypeExpiredOn:
+          type: string
+          format: date
+          description: 状態区分期限
+          example: "2020-04-01"
+
+    PollutionInfo:
+      type: object
+      description: 公害
+      properties:
+        id:
+          type: integer
+          example: 1
+        pollutionMedicalNumber:
+          type: string
+          description: 公害医療手帳の記号番号
+          example: "12345678"
+
+    OwnExpenseInfo:
+      type: object
+      description: 自費
+      properties:
+        id:
+          type: integer
+          example: 1
+        burdenRatio:
+          type: number
+          description: 負担割合
+          example: 10
+
+    AutomobileLiabilityInfo:
+      type: object
+      description: 自賠責
+      properties:
+        id:
+          type: integer
+          example: 1
+        burdenRatio:
+          type: number
+          description: 負担割合
+          example: 10
+
+    PublicExpenseInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        mstPublicExpenseTypeId:
+          type: integer
+          description: 公費種別ID
+          example: 1
+        bearerNumber:
+          type: string
+          description: 負担者番号
+          example: "21000000"
+        publicExpenseNumber:
+          type: string
+          description: 公費受給者番号
+          example: "1000017"
+        burdenRatio:
+          type: number
+          description: 負担割合
+          example: 10
+        monthUpperLimit:
+          type: integer
+          description: 上限負担額/月
+          example: 10000
+        monthUpperLimitConsideredBurdenFlag:
+          type: string
+          description: 医療機関の自己負担金を考慮するフラグ
+          example: "1"
+        monthUpperLimitRegardlessBurdenRatioFlag:
+          type: string
+          description: 負担割合を考慮しないフラグ
+          example: "1"
+        dayUpperLimit:
+          type: integer
+          description: 上限負担額/日
+          example: 10000
+        dayUpperLimitRegardlessBurdenRatioFlag:
+          type: string
+          description: 負担割合を考慮しないフラグ
+          example: "1"
+        monthOutsetCalcCount:
+          type: integer
+          example: 2
+        ineligibleReceiptFlag:
+          type: string
+          description: レセプト外フラグ
+          example: "1"
+        startOn:
+          type: string
+          description: 開始日
+          example: "2022-08-01"
+        expiredOn:
+          type: string
+          description: 終了日
+          example: "2023-07-31"
+        publicExpenseMonthlySelfBurdenAmount:
+          type: integer
+          description: 公費月間自己負担金累積額
+          example: 2300
+
+    ExemptionInfo:
+      type: object
+      description: 減免
+      properties:
+        id:
+          type: integer
+          example: 1
+        mstPublicExpenseTypeId:
+          type: integer
+          description: 公費種別ID
+          example: 1
+        mstExemptionCategoryId:
+          type: integer
+          description: 減免区分ID
+          example: 1
+        reductionRatio:
+          type: number
+          description: 減額率
+          example: 10
+        reductionAmount:
+          type: integer
+          description: 減額金額
+          example: 100
+        certificateNumber:
+          type: string
+          description: 証明書番号
+          example: "123456789012"
+        specialNotes:
+          type: integer
+          description: 特記事項
+          example: 1
+
+    CostBurdenAutomobileLiabilityInfo:
+      type: object
+      description: 費用負担自賠責
+      properties:
+        id:
+          type: integer
+          example: 1
+        mstPublicExpenseTypeId:
+          type: integer
+          description: 公費種別ID
+          example: 1
+        burdenRatio:
+          type: number
+          description: 負担割合
+          example: 10
+
+    PrescriptionDetailInfo:
+      type: object
+      properties:
+        dispensedAt:
+          type: string
+          format: datetime
+          example: "2022-08-15 12:00:00"
+        prescribedOn:
+          type: string
+          format: date
+          example: "2022-08-15"
+        expiredOn:
+          type: string
+          format: date
+          example: "2022-08-18"
+        electronicFlg:
+          type: boolean
+          description: 電子処方箋フラグ
+          example: false
+        prescriptionDispensingActs:
+          type: array
+          description: 処方単位の調剤行為
+          items:
+            $ref: '#/components/schemas/DispensingActInfo'
+        prescribers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrescriberInfo'
+        prescriptionComments:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommentInfo'
+
+    DispensingActInfo:
+      type: object
+      properties:
+        mstDispensingActId:
+          type: integer
+          description: 調剤行為マスタID
+          example: 1
+        kanjiName:
+          type: string
+          description: 調剤行為名称
+          example: "調剤基本料１"
+        basicPointIdentification:
+          type: string
+          description: 新または現点数識別
+          example: "3"
+        dispensingActType1:
+          type: string
+          description: 調剤行為種類（１）
+          example: "1"
+        point:
+          type: integer
+          description: 点数
+          example: 42
+        basicPoint:
+          type: integer
+          description: 調剤行為マスタ点数
+          example: 4200
+        mstBurdenCategoryId:
+          type: integer
+          description: 負担区分マスタID
+          example: 1
+        mstCalculationCategoryId:
+          type: integer
+          description: 算定区分マスタID
+          example: 1
+        dispensingActIdentificationCategory:
+          type: string
+          description: 調剤行為識別区分
+          example: '1'
+        prescriptionPublicExpenseId1:
+          type: integer
+          description: 処方箋公費ID1
+          example: 1
+        prescriptionPublicExpenseId2:
+          type: integer
+          description: 処方箋公費ID2
+          example: 2
+        prescriptionPublicExpenseId3:
+          type: integer
+          description: 処方箋公費ID3
+          example: 3
+        prescriptionPublicExpenseId4:
+          type: integer
+          description: 処方箋公費ID4
+          example: 4
+        prescriptionPublicExpenseId5:
+          type: integer
+          description: 処方箋公費ID5
+          example: 5
+
+    PrescriberInfo:
+      type: object
+      properties:
+        medicalInstitution:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: "小浜医院"
+        department:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: "内科"
+        doctor:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: "小浜　史雄"
+        recipes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeInfo'
+
+    RecipeInfo:
+      type: object
+      properties:
+        number:
+          type: integer
+          description: レシピ番号
+          example: 1
+        dosageForm:
+          type: object
+          properties:
+            mstDosageFormId:
+              type: integer
+              example: 1
+            content:
+              type: string
+              example: "内服"
+        quantity:
+          type: integer
+          example: 14
+        dosageMethod:
+          type: object
+          properties:
+            dosageMethodableType:
+              type: string
+              example: "PharmacyDosageMethodSetting"
+            dosageMethodableId:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: "１日３回食前服用"
+        medicines:
+          type: array
+          items:
+            $ref: '#/components/schemas/MedicineInfo'
+        recipeComments:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommentInfo'
+        recipeDispensingActs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeDispensingActInfo'
+        oneDoseFlag:
+          type: boolean
+          example: false
+        gradualDecreaseIncreaseTags:
+          type: array
+          items:
+            type: object
+            properties:
+              groupNumber:
+                type: integer
+                example: 1
+              orderNumber:
+                type: integer
+                example: 1
+        everyOtherDayTags:
+          type: array
+          items:
+            type: object
+            properties:
+              interval:
+                type: integer
+                example: 1
+        alternatingTags:
+          type: array
+          items:
+            type: object
+            properties:
+              groupNumber:
+                type: integer
+                example: 1
+              orderNumber:
+                type: integer
+                example: 1
+
+    MedicineInfo:
+      type: object
+      properties:
+        medicineableType:
+          type: string
+          example: "MstMedicine"
+        medicineableId:
+          type: integer
+          example: 7145
+        name:
+          type: string
+          example: "シンバスタチン５ｍｇ錠"
+        drugPriceUnit:
+          type: string
+          example: "錠"
+        amount:
+          type: integer
+          example: 3
+        singleDose:
+          type: integer
+          nullable: true
+          example: null
+        drugFee:
+          type: string
+          example: "14.6"
+        mstBurdenCategoryId:
+          type: integer
+          description: 負担区分マスタID
+          example: 1
+        unevenness:
+          $ref: '#/components/schemas/UnevennessInfo'
+        prescriptionPublicExpenseId1:
+          type: integer
+          description: 処方箋公費ID1
+          example: 1
+        prescriptionPublicExpenseId2:
+          type: integer
+          description: 処方箋公費ID2
+          example: 2
+        prescriptionPublicExpenseId3:
+          type: integer
+          description: 処方箋公費ID3
+          example: 3
+        prescriptionPublicExpenseId4:
+          type: integer
+          description: 処方箋公費ID4
+          example: 4
+        prescriptionPublicExpenseId5:
+          type: integer
+          description: 処方箋公費ID5
+          example: 5
+        selectedServiceType:
+          type: string
+          description: 選定療養用区分 1=対象医薬品（医療上必要）, 2=対象外医薬品（患者希望）
+          example: "1"
+        drugPriceDifference:
+          type: number
+          description: 後発品最高価格との差（1/4）
+          example: 0.48
+        changedMedicine:
+          $ref: '#/components/schemas/ChangedMedicineInfo'
+        medicineComments:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommentInfo'
+
+    UnevennessInfo:
+      type: object
+      description: 不均等
+      properties:
+        wakingUp:
+          type: number
+          description: 起床時
+          example: 0
+        morning:
+          type: number
+          description: 朝
+          example: 1
+        noon:
+          type: number
+          description: 昼
+          example: 0.5
+        evening:
+          type: number
+          description: 夕
+          example: 1.5
+        beforeBedtime:
+          type: number
+          description: 就寝前
+          example: 0
+
+    ChangedMedicineInfo:
+      type: object
+      properties:
+        medicineableType:
+          type: string
+          example: "MstMedicine"
+        medicineableId:
+          type: integer
+          example: 7145
+        name:
+          type: string
+          example: "シンバスタチン５ｍｇ錠"
+        drugPriceUnit:
+          type: string
+          example: "錠"
+        amount:
+          type: integer
+          example: 3
+        singleDose:
+          type: integer
+          nullable: true
+          example: null
+        drugFee:
+          type: string
+          example: "14.6"
+        mstBurdenCategoryId:
+          type: integer
+          description: 負担区分マスタID
+          example: 1
+        unevenness:
+          $ref: '#/components/schemas/UnevennessInfo'
+        prescriptionPublicExpenseId1:
+          type: integer
+          description: 処方箋公費ID1
+          example: 1
+        prescriptionPublicExpenseId2:
+          type: integer
+          description: 処方箋公費ID2
+          example: 2
+        prescriptionPublicExpenseId3:
+          type: integer
+          description: 処方箋公費ID3
+          example: 3
+        prescriptionPublicExpenseId4:
+          type: integer
+          description: 処方箋公費ID4
+          example: 4
+        prescriptionPublicExpenseId5:
+          type: integer
+          description: 処方箋公費ID5
+          example: 5
+        selectedServiceType:
+          type: string
+          description: 選定療養用区分 1=対象医薬品（医療上必要）, 2=対象外医薬品（患者希望）
+          example: "1"
+        drugPriceDifference:
+          type: number
+          description: 後発品最高価格との差（1/4）
+          example: 0.48
+
+    RecipeDispensingActInfo:
+      type: object
+      properties:
+        mstDispensingActId:
+          type: integer
+          description: 調剤行為マスタID
+          example: 1
+        kanjiName:
+          type: string
+          description: 調剤行為名称
+          example: "調剤基本料１"
+        point:
+          type: integer
+          description: 点数
+          example: 42
+        basicPoint:
+          type: integer
+          description: 現又は新点数
+          example: 4200
+        basicPointIdentification:
+          type: string
+          description: 現又は新点数識別
+          example: '3'
+        mstBurdenCategoryId:
+          type: integer
+          description: 負担区分ID
+          example: 1
+        mstCalculationCategoryId:
+          type: integer
+          description: 算定区分ID
+          example: 1
+        dispensingActType1:
+          type: string
+          description: 調剤行為種別１
+          example: '1'
+        dispensingActIdentificationCategory:
+          type: string
+          description: 調剤行為識別区分
+          example: '1'
+        calculationDestinationNumber:
+          type: integer
+          description: 算定先番号
+          example: 1
+        prescriptionPublicExpenseId1:
+          type: integer
+          description: 処方箋公費ID1
+          example: 1
+        prescriptionPublicExpenseId2:
+          type: integer
+          description: 処方箋公費ID2
+          example: 2
+        prescriptionPublicExpenseId3:
+          type: integer
+          description: 処方箋公費ID3
+          example: 3
+        prescriptionPublicExpenseId4:
+          type: integer
+          description: 処方箋公費ID4
+          example: 4
+        prescriptionPublicExpenseId5:
+          type: integer
+          description: 処方箋公費ID5
+          example: 5
+        sterileProductFlag:
+          type: boolean
+          description: 無菌製剤フラグ
+          example: true
+        sterileProductPreparationDays:
+          type: integer
+          description: 無菌製剤調整日数
+          example: 5
+        isManualCalculation:
+          type: boolean
+          description: 手動算定フラグ
+          example: false
+
+    CommentInfo:
+      type: object
+      properties:
+        mstCommentId:
+          type: integer
+          example: 2134
+        content:
+          type: string
+          example: "これはコメントの文字データです"
+        pharmacyRecordOutputFlag:
+          type: boolean
+          description: 調剤録出力フラグ
+          example: true
+        drugInformationOutputFlag:
+          type: boolean
+          description: 薬情出力フラグ
+          example: true
+        medicineBagOutputFlag:
+          type: boolean
+          description: 薬袋出力フラグ
+          example: true
+        medicineNotebookOutputFlag:
+          type: boolean
+          description: お薬手帳出力フラグ
+          example: true
+        receiptPrescriptionCommentFlag:
+          type: boolean
+          description: レセプト処方内コメントフラグ
+          example: true
+        receiptAbstractCommentFlag:
+          type: boolean
+          description: レセプト摘要欄コメントフラグ
+          example: true
+        receiptSpecialNoteCommentFlag:
+          type: boolean
+          description: レセプト特記事項コメントフラグ
+          example: true
+
+    SuccessResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Prescription details registered successfully"
+
+    ValidationErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "The given data was invalid."
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
